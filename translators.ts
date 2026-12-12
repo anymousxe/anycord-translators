@@ -75,7 +75,7 @@ function withTokens(raw: string, seed: string, fn: (t: string, seed: string) => 
 }
 
 
-function uwuifyInner(raw: string, seed = raw, opts: { stutter?: boolean; } = {}) {
+function uwuifyInner(raw: string, seed = raw, opts: { stutter?: boolean; lite?: boolean; } = {}) {
     if (!raw || raw.length > 1900 || SKIP.test(raw)) return raw;
     const r = rng("u" + seed);
 
@@ -89,22 +89,16 @@ function uwuifyInner(raw: string, seed = raw, opts: { stutter?: boolean; } = {})
         .replace(/!+/g, () => pick(r, ENDER))
         .replace(/\.$/g, () => pick(r, [".", "~", "...", " >w<", ". owo"]));
 
-    if (opts.stutter !== false && chance(r, 0.4)) {
+    if (opts.stutter !== false && chance(r, 0.22)) {
         const w = out.split(" ");
         if (w.length > 3) { w[0] = stutter(w[0]); out = w.join(" "); }
     }
-    if (chance(r, 0.12)) {
-        const w = out.split(" ");
-        const at = Math.floor(r() * Math.max(1, w.length - 1)) + 1;
-        w.splice(at, 0, pick(r, INTERJECT));
-        out = w.join(" ");
-    }
     const greeting = /^(hi|hii|hey|hello|yo|hiya)\b/i.test(raw);
-    if (greeting ? chance(r, 0.6) : chance(r, 0.06)) {
+    if (!opts.lite && (greeting ? chance(r, 0.6) : chance(r, 0.06))) {
         const lead = greeting ? pick(r, ["hiii ", "hii ", "heyyy ", ""]) : pick(r, LEAD);
         if (lead) out = lead + out;
     }
-    return `${out} ${pick(r, KAOMOJI)}`.slice(0, 2000);
+    return `${out}${opts.lite ? "" : " " + pick(r, KAOMOJI)}`.slice(0, 2000);
 }
 
 function tsunderifyInner(raw: string, intensity = "normal", seed = raw, opts: { stutter?: boolean; close?: boolean; } = {}) {
@@ -116,7 +110,7 @@ function tsunderifyInner(raw: string, intensity = "normal", seed = raw, opts: { 
     const words = body.split(" ");
 
     // Stutter lives on the first word only, like a real person fumbling the opener.
-    if (opts.stutter !== false && chance(r, 0.5) && words.length > 2)
+    if (opts.stutter !== false && chance(r, 0.3) && words.length > 2)
         words[0] = stutter(words[0]);
 
     let first = words.join(" ");
@@ -157,10 +151,6 @@ function yodaifyInner(raw: string, seed = raw) {
         const subject = words.slice(0, vi).join(" ");
         const rest = words.slice(vi).join(" ");
         out = `${rest}, ${subject}`.replace(/^([a-z])/, c => c.toUpperCase());
-    } else if (words.length >= 4 && chance(r, 0.7)) {
-        const cut = Math.floor(words.length / 2);
-        out = `${words.slice(cut).join(" ")}, ${words.slice(0, cut).join(" ")}`;
-        out = out[0].toUpperCase() + out.slice(1);
     }
     return `${chance(r, 0.3) ? "Hmm. " : ""}${out}${chance(r, 0.45) ? pick(r, [", hmm.", " ... yes.", ". Meditate on this, you will."]) : "."}`.slice(0, 2000);
 }
@@ -229,7 +219,7 @@ function catboyifyInner(raw: string, seed = raw) {
         .replace(/n([aeiou])/g, (_m, v) => "ny" + v)
         .replace(/!/g, () => pick(r, ["!", "!!", "nya!", " meow!", "~!"]));
     const words = out.split(" ");
-    if (words.length > 3 && chance(r, 0.45)) {
+    if (words.length > 3 && chance(r, 0.15)) {
         const at = 1 + Math.floor(r() * (words.length - 1));
         words.splice(at, 0, pick(r, MID));
         out = words.join(" ");
@@ -250,7 +240,7 @@ function puppyboyifyInner(raw: string, seed = raw) {
         .replace(/!+/g, () => pick(r, ["!", "!!", "!!!", "! woof!"]));
     // Puppybrain: sometimes words just fall out of the head.
     let words = out.split(" ").filter(w => chance(r, 0.88) || !/^(the|a|an)$/i.test(w));
-    if (words.length > 4 && chance(r, 0.5)) {
+    if (words.length > 4 && chance(r, 0.2)) {
         const at = 1 + Math.floor(r() * (words.length - 1));
         words.splice(at, 0, pick(r, MID));
         out = words.join(" ");
@@ -258,7 +248,7 @@ function puppyboyifyInner(raw: string, seed = raw) {
     return `${chance(r, 0.35) ? pick(r, OPEN) : ""}${out}${chance(r, 0.75) ? " " + pick(r, END) : ""}`.slice(0, 2000);
 }
 
-export function uwuify(raw: string, seed = raw, opts: { stutter?: boolean; } = {}) { return withTokens(raw, seed, (t, sd) => uwuifyInner(t, sd, opts)); }
+export function uwuify(raw: string, seed = raw, opts: { stutter?: boolean; lite?: boolean; } = {}) { return withTokens(raw, seed, (t, sd) => uwuifyInner(t, sd, opts)); }
 export function tsunderify(raw: string, intensity = "normal", seed = raw, opts: { stutter?: boolean; close?: boolean; } = {}) { return withTokens(raw, seed, (t, sd) => tsunderifyInner(t, intensity, sd, opts)); }
 export function yodaify(raw: string, seed = raw) { return withTokens(raw, seed, (t, sd) => yodaifyInner(t, sd)); }
 export function pirateify(raw: string, seed = raw) { return withTokens(raw, seed, (t, sd) => pirateifyInner(t, sd)); }
