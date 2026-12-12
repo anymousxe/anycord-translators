@@ -94,11 +94,12 @@ function uwuifyInner(raw: string, seed = raw, opts: { stutter?: boolean; lite?: 
         if (w.length > 3) { w[0] = stutter(w[0]); out = w.join(" "); }
     }
     const greeting = /^(hi|hii|hey|hello|yo|hiya)\b/i.test(raw);
-    if (!opts.lite && (greeting ? chance(r, 0.6) : chance(r, 0.06))) {
+    const short = out.trim().split(/\s+/).length <= 3;
+    if (!opts.lite && !short && (greeting ? chance(r, 0.6) : chance(r, 0.06))) {
         const lead = greeting ? pick(r, ["hiii ", "hii ", "heyyy ", ""]) : pick(r, LEAD);
         if (lead) out = lead + out;
     }
-    return `${out}${opts.lite ? "" : " " + pick(r, KAOMOJI)}`.slice(0, 2000);
+    return `${out}${opts.lite || out.trim().split(/\s+/).length <= 3 ? "" : " " + pick(r, KAOMOJI)}`.slice(0, 2000);
 }
 
 function tsunderifyInner(raw: string, intensity = "normal", seed = raw, opts: { stutter?: boolean; close?: boolean; } = {}) {
